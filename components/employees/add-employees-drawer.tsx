@@ -33,14 +33,18 @@ const EMPTY: EmployeeSeed = {
   walletAddress: "",
 }
 
-// Stellar fixes the signers when the contract is made, and a person can only be
-// paid once they hold a Stellar account, so the template carries a wallet column
-// and its two sample rows are the testnet demo accounts, which already hold the
-// payroll token's trustline.
+// A person can only be paid once they hold a Stellar account, so the template
+// carries a wallet column. Its sample rows are testnet demo accounts that
+// already hold the payroll token's trustline.
 const STELLAR_TEMPLATE = [
   "surname,firstname,email,phone,jobRole,salary,department,employeeId,wallet",
   "Adeoye,Adetola,adetola.adeoye@craftlink.test,+2348012345001,HR Manager,750000,People,CL-001,GBXQJ6FB3OBR23JPLXVLW7TEXUOAY2JTUZOZFZNSQ7XIMCDCGO2AJSFD",
   "Balogun,Timi,timi.balogun@craftlink.test,+2348012345002,Graphics Designer,900000,Design,CL-002,GBHBLVVGRTMZQB2SV4FSMFT6PHIVHUMYHQTKWX55QWOXNJTRQIGOCQO7",
+  "Hassan,Amina,amina.hassan@craftlink.test,,Finance Officer,1200000,Finance,CL-003,GADSTOPGT7DJJYFAI7JEIAW5VSQZHFLZARP6FTYBZZBCP3DYRNIC3GBW",
+  "Eze,Chidera,chidera.eze@craftlink.test,+2348012345004,Product Manager,1800000,Product,CL-004,GBN5NKK4M6N7SBHG554HDVY74P2RMUCJ7GCWWWNPPM277NDFOUXB5JOP",
+  "Johnson,Femi,femi.johnson@craftlink.test,,Software Engineer,2500000,Engineering,CL-005,GDELDN3ALHSTV3MFBDFLC5X5UMX37SZZOFI747TWIZL7UMF4ZK4QYC25",
+  "Uche,Kelechi,kelechi.uche@craftlink.test,+2348012345006,Operations Lead,3200000,Operations,CL-006,GC3H5PU4MOAW72I6VXRRC75IYPHE6PKN4AMIQ3N3VN4YU4OVVVARDQ7N",
+  "Adebayo,Ridwan,ridwan.adebayo@craftlink.test,,Backend Developer,4500000,Engineering,CL-007,GAAOHXUHS2EOLQEJP45JT5UN3G2MNF3RDOEVXGEB3EP2SAGP7XK7LWCP",
 ].join("\n")
 
 export function AddEmployeesDrawer({

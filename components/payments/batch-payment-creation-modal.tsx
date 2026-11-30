@@ -67,7 +67,7 @@ export function BatchPaymentCreationModal({
       .map(mapApiEmployeeToEmployee)
       .filter(
         (e): e is typeof e & { walletAddress: string } =>
-          !e.isSigner && e.hasJoined && Boolean(e.walletAddress)
+          e.hasJoined && Boolean(e.walletAddress)
       )
   }, [employeesData])
 
