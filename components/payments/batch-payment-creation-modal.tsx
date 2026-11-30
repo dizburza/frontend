@@ -3,6 +3,7 @@
 import type React from "react"
 import { useEffect, useMemo, useState } from "react"
 import Image from "next/image"
+import { normalizeAddress } from "@/lib/wallet/address"
 import { Input } from "@/components/ui/input"
 import { PillButton } from "@/components/ui/pill-button"
 import { ChevronLeft, Loader2 } from "lucide-react"
@@ -148,7 +149,7 @@ export function BatchPaymentCreationModal({
       const recipients = selectedEmployeeData.map((e) => e.walletAddress)
       const amounts = await Promise.all(
         selectedEmployeeData.map(async (e) => {
-          const line = taxByAddress.get(e.walletAddress.toLowerCase())
+          const line = taxByAddress.get(e.walletAddress)
           if (payingTax && line) return BigInt(line.netMinor)
           return toBaseUnits(e.salary || 0)
         })
@@ -156,7 +157,7 @@ export function BatchPaymentCreationModal({
 
       const taxLegMinor = payingTax
         ? selectedEmployeeData.reduce((sum, e) => {
-            const line = taxByAddress.get(e.walletAddress.toLowerCase())
+            const line = taxByAddress.get(e.walletAddress)
             return sum + (line ? BigInt(line.taxMinor) : BigInt(0))
           }, BigInt(0))
         : BigInt(0)
@@ -249,7 +250,7 @@ export function BatchPaymentCreationModal({
   const taxByAddress = useMemo(() => {
     const map = new Map<string, TaxPreviewResponse["lines"][number]>()
     for (const line of taxPreview?.lines ?? []) {
-      map.set(line.address.toLowerCase(), line)
+      map.set(normalizeAddress(line.address), line)
     }
     return map
   }, [taxPreview])
@@ -265,7 +266,7 @@ export function BatchPaymentCreationModal({
   // from the rows above them.
   const sumLines = (pick: (line: TaxPreviewResponse["lines"][number]) => string) =>
     selectedEmployeeData.reduce((sum, emp) => {
-      const line = taxByAddress.get(emp.walletAddress.toLowerCase())
+      const line = taxByAddress.get(emp.walletAddress)
       return sum + (line ? Number(pick(line)) : 0)
     }, 0)
 
@@ -629,7 +630,7 @@ export function BatchPaymentCreationModal({
                   </thead>
                   <tbody>
                     {selectedEmployeeData.map((emp) => {
-                      const line = taxByAddress.get(emp.walletAddress.toLowerCase())
+                      const line = taxByAddress.get(emp.walletAddress)
                       return (
                         <tr key={emp.id} className="border-b border-gray-100">
                           <SelectTd className="truncate text-center font-semibold text-neutral-500">
