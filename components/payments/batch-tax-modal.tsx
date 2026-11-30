@@ -7,6 +7,7 @@ import { PillButton } from "@/components/ui/pill-button"
 import { Input } from "@/components/ui/input"
 import { fetchTaxLinesForBatch, markTaxLineRemitted, type TaxLine } from "@/lib/api/organization"
 import { useToken } from "@/hooks/useToken"
+import { applyRemittance } from "@/lib/tax-lines"
 
 interface BatchTaxModalProps {
   organizationId: string
@@ -62,7 +63,7 @@ export function BatchTaxModal({
     try {
       setRemittingId(lineId)
       const updated = await markTaxLineRemitted(lineId, trimmed)
-      setLines((prev) => prev?.map((l) => (l.id === lineId ? updated : l)) ?? prev)
+      setLines((prev) => prev?.map((l) => (l.id === lineId ? applyRemittance(l, updated) : l)) ?? prev)
       setReference("")
       toast.success("Marked as remitted")
     } catch (e) {
