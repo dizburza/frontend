@@ -99,6 +99,11 @@ export function BatchPaymentCreationModal({
     setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
+  const batchNameError =
+    formData.batchName.trim() && !BATCH_NAME_PATTERN.test(formData.batchName.trim())
+      ? "Use only letters, numbers, hyphens and underscores, with no spaces. Example: November-Payroll"
+      : undefined
+
   const handleEmployeeToggle = (id: string) => {
     setSelectedEmployees((prev) => (prev.includes(id) ? prev.filter((empId) => empId !== id) : [...prev, id]))
   }
@@ -458,6 +463,7 @@ export function BatchPaymentCreationModal({
                 placeholder="e.g. November-Payroll"
                 value={formData.batchName}
                 onChange={handleInputChange}
+                error={batchNameError}
               />
               <DetailsField
                 id="paymentDate"
@@ -479,7 +485,7 @@ export function BatchPaymentCreationModal({
               tone="primary"
               className="w-full"
               onClick={() => setStep("employees")}
-              disabled={!formData.batchName.trim()}
+              disabled={!formData.batchName.trim() || Boolean(batchNameError)}
             >
               Next
             </PillButton>
@@ -751,6 +757,7 @@ export function BatchPaymentCreationModal({
                 isSubmitting ||
                 taxLoading ||
                 !formData.batchName ||
+                Boolean(batchNameError) ||
                 selectedEmployees.length === 0 ||
                 !canSign
               }
@@ -889,12 +896,14 @@ function DetailsField({
   placeholder,
   value,
   onChange,
+  error,
 }: {
   id: string
   label: string
   placeholder: string
   value: string
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
+  error?: string
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -907,8 +916,12 @@ function DetailsField({
         placeholder={placeholder}
         value={value}
         onChange={onChange}
-        className="h-auto rounded-lg border-0 bg-slate-50 p-4 text-sm text-gray-600 shadow-none outline outline-1 -outline-offset-1 outline-indigo-200 focus-visible:ring-0"
+        aria-invalid={Boolean(error)}
+        className={`h-auto rounded-lg border-0 bg-slate-50 p-4 text-sm text-gray-600 shadow-none outline outline-1 -outline-offset-1 focus-visible:ring-0 ${
+          error ? "bg-red-50 outline-red-500" : "outline-indigo-200"
+        }`}
       />
+      {error ? <p className="text-xs text-red-600">{error}</p> : null}
     </div>
   )
 }
