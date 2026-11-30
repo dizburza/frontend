@@ -1,6 +1,5 @@
 "use client"
 
-import { activeChain } from "@/constants/chain";
 import type React from "react"
 import { useEffect, useMemo, useState } from "react"
 import Image from "next/image"
@@ -15,12 +14,10 @@ import {
   type TaxPreviewResponse,
 } from "@/lib/api/organization"
 import { toast } from "sonner"
-import { useActiveAccount } from "thirdweb/react"
-import { getContract, prepareContractCall } from "thirdweb"
-import { thirdwebClient } from "@/app/client"
+import { useActiveAccount } from "@/lib/wallet/react"
 import { toBaseUnits } from "@/lib/token"
 import { useToken } from "@/hooks/useToken"
-import { useSponsoredTransaction } from "@/hooks/useSponsoredTransaction"
+import { usePayrollTransaction } from "@/hooks/usePayrollTransaction"
 
 const steps = [
   { key: "details", label: "Details" },
@@ -49,7 +46,7 @@ export function BatchPaymentCreationModal({
 }: Readonly<BatchPaymentCreationModalProps>) {
   const { symbol } = useToken()
   const account = useActiveAccount()
-  const { send, canSign } = useSponsoredTransaction()
+  const { createBatch, canSign } = usePayrollTransaction()
   const [step, setStep] = useState<"details" | "employees" | "preview" | "success">("details")
   const [selectedEmployees, setSelectedEmployees] = useState<string[]>([])
   const [employeeSearch, setEmployeeSearch] = useState("")
@@ -169,20 +166,12 @@ export function BatchPaymentCreationModal({
         amounts.push(taxLegMinor)
       }
 
-      const contract = getContract({
-        client: thirdwebClient,
-        address: organizationAddress,
-        chain: activeChain,
+      await createBatch({
+        contractAddress: organizationAddress,
+        name: batchName,
+        recipients,
+        amounts,
       })
-
-      const tx = prepareContractCall({
-        contract,
-        method:
-          "function createBatchPayroll(string batchName, address[] recipients, uint256[] amounts)",
-        params: [batchName, recipients, amounts],
-      })
-
-      await send(tx)
 
       await recordBatchCreation({
         batchName,

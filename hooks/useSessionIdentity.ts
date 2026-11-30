@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useActiveAccount } from "thirdweb/react";
+import { useActiveAccount } from "@/lib/wallet/react";
 import { readSessionHint } from "@/lib/session";
+import { normalizeAddress } from "@/lib/wallet/address";
 
 /**
  * Who the user is, before the signing wallet is back.
@@ -32,7 +33,7 @@ export function useSessionIdentity() {
 
   return {
     /** Lowercased, since the hint stores it that way and callers compare it. */
-    address: account?.address?.toLowerCase() ?? hintedAddress,
+    address: normalizeAddress(account?.address) ?? hintedAddress,
     canSign: Boolean(account?.address),
     /** True while the address is known but the wallet has not caught up. */
     isRestoring: Boolean(hintedAddress) && !account?.address,

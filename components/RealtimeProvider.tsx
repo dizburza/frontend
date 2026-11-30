@@ -1,6 +1,6 @@
 "use client";
 
-import { useActiveAccount } from "thirdweb/react";
+import { useActiveAccount } from "@/lib/wallet/react";
 import useOrgSlug from "@/hooks/useOrgSlug";
 import { useOrganizationBySlug } from "@/lib/api/organization";
 import useRealtimeStream from "@/hooks/useRealtimeStream";

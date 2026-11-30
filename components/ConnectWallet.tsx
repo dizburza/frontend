@@ -3,7 +3,10 @@
 import { activeChain } from "@/constants/chain";
 import { thirdwebClient, wallets } from "@/app/client";
 import { useRouter } from "next/navigation";
-import { ConnectButton, darkTheme, useActiveAccount } from "thirdweb/react";
+import { CHAIN_KIND } from "@/lib/wallet/chain";
+import { useStellarWallet } from "@/lib/wallet/stellar-wallet";
+import { ConnectButton, darkTheme } from "thirdweb/react";
+import { useActiveAccount } from "@/lib/wallet/react";
 import {
   getDisplayName,
   useBasename,
@@ -18,7 +21,7 @@ interface ConnectWalletProps {
   connectButtonClassName?: string;
 }
 
-const ConnectWallet = ({
+const EvmConnectWallet = ({
   onConnect,
   label = "Connect Wallet",
   connectButtonClassName,
@@ -89,5 +92,46 @@ const ConnectWallet = ({
     </div>
   );
 };
+
+// The Stellar button has no modal: Freighter shows its own prompt. Once
+// connected it shows the address, and signing in follows on its own.
+const StellarConnectWallet = ({
+  onConnect,
+  label = "Connect Wallet",
+  connectButtonClassName,
+}: ConnectWalletProps) => {
+  const mounted = useMounted();
+  const account = useActiveAccount();
+  const router = useRouter();
+  const { connect, status } = useStellarWallet();
+
+  useRedirectOnFirstConnect({ account, onConnect, router });
+
+  const className =
+    connectButtonClassName ||
+    "inline-flex h-10 min-w-[140px] items-center justify-center rounded-md bg-[#454ADE] px-3 text-sm font-medium text-white";
+
+  if (!mounted || !account?.address) {
+    return (
+      <button
+        type="button"
+        className={className}
+        disabled={!mounted || status === "connecting"}
+        onClick={() => void connect()}
+      >
+        {status === "connecting" ? "Connecting..." : label}
+      </button>
+    );
+  }
+
+  return (
+    <span className={className}>
+      <span className="truncate">{`${account.address.slice(0, 6)}...${account.address.slice(-4)}`}</span>
+    </span>
+  );
+};
+
+const ConnectWallet = (props: ConnectWalletProps) =>
+  CHAIN_KIND === "stellar" ? <StellarConnectWallet {...props} /> : <EvmConnectWallet {...props} />;
 
 export default ConnectWallet;

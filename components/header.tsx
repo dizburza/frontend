@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActiveAccount } from "thirdweb/react";
+import { useActiveAccount } from "@/lib/wallet/react";
 import ConnectWallet from "./ConnectWallet";
 
 const ctaClassName =

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronDown } from "lucide-react";
-import { useActiveAccount, useActiveWallet, useDisconnect } from "thirdweb/react";
+import { useActiveAccount, useActiveWallet, useDisconnect } from "@/lib/wallet/react";
 import { flushBackendSyncQueue, getBackendSyncQueueSize } from "@/lib/backend-sync-queue";
 import { clearAuthStorage } from "@/hooks/useAutoAuthenticate";
 import { fetchSessionProfile } from "@/lib/session";

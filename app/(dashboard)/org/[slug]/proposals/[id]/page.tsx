@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { useActiveAccount } from "thirdweb/react"
+import { useActiveAccount } from "@/lib/wallet/react"
 import { VotingPanel } from "@/components/proposals/voting-panel"
 import { VotingLog } from "@/components/proposals/voting-log"
 import { useProposal } from "@/lib/api/proposals"

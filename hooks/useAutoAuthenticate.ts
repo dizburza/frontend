@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useCallback, useState, useRef } from "react";
-import { useActiveAccount } from "thirdweb/react";
+import { useActiveAccount } from "@/lib/wallet/react";
 import {
   endSession,
   fetchSessionProfile,

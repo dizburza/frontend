@@ -4,6 +4,7 @@ import { useCallback, useMemo } from "react";
 import { useCachedResource } from "@/hooks/useCachedResource";
 import { useSessionIdentity } from "@/hooks/useSessionIdentity";
 import { BalanceView, fetchBalance } from "@/lib/api/transactions";
+import { normalizeAddress } from "@/lib/wallet/address";
 
 const formatFromRaw = (raw: string, decimals: number): number => {
   try {
@@ -31,7 +32,7 @@ export function useBalance(address?: string | null) {
   // cache key was null for as long as the smart account took to restore, so a
   // reload showed nothing while the answer sat in localStorage unread.
   const { address: sessionAddress } = useSessionIdentity();
-  const target = (address ?? sessionAddress ?? "").toLowerCase();
+  const target = normalizeAddress(address ?? sessionAddress ?? "");
 
   const key = target ? `balance:${target}` : null;
 

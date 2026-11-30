@@ -4,7 +4,7 @@ import Image from "next/image";
 import type React from "react";
 import ConnectWallet from "@/components/ConnectWallet";
 import Link from "next/link";
-import { useActiveAccount, useActiveWallet, useDisconnect } from "thirdweb/react";
+import { useActiveAccount, useActiveWallet, useDisconnect } from "@/lib/wallet/react";
 import { clearAuthStorage } from "@/hooks/useAutoAuthenticate";
 import { useRouter } from "next/navigation";
 export default function OnboardingLayout({

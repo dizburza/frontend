@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label"
 import FileUploadArea from "@/components/file-upload-area"
 import { useGlobalLoading } from "@/lib/global-loading"
 import { toast } from "sonner"
-import { useActiveAccount } from "thirdweb/react"
+import { useActiveAccount } from "@/lib/wallet/react"
 
 export default function SetupProfilePage() {
   const router = useRouter()

@@ -1,6 +1,5 @@
 "use client"
 
-import { activeChain } from "@/constants/chain";
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -20,11 +19,9 @@ import {
   recordBatchCancellation,
 } from "@/lib/api/organization"
 import useOrgSlug from "@/hooks/useOrgSlug"
-import { useActiveAccount } from "thirdweb/react"
-import { getContract, prepareContractCall } from "thirdweb"
-import { thirdwebClient } from "@/app/client"
+import { useActiveAccount } from "@/lib/wallet/react"
 import { useToken } from "@/hooks/useToken"
-import { useSponsoredTransaction } from "@/hooks/useSponsoredTransaction"
+import { usePayrollTransaction } from "@/hooks/usePayrollTransaction"
 import useGetOrgTreasuryBalance from "@/hooks/ERC20/useGetOrgTreasuryBalance"
 
 type SortKey = "date" | "amount" | "name"
@@ -73,7 +70,8 @@ export default function PaymentsPage() {
   const treasuryBalance = useGetOrgTreasuryBalance()
 
   const account = useActiveAccount()
-  const { send, canSign } = useSponsoredTransaction()
+  const payroll = usePayrollTransaction()
+  const { canSign } = payroll
 
   const accountAddressLower = (account?.address || "").toLowerCase()
 
@@ -159,18 +157,7 @@ export default function PaymentsPage() {
         return
       }
 
-      const contract = getContract({
-        client: thirdwebClient,
-        address: organization.contractAddress,
-        chain: activeChain,
-      })
-      const tx = prepareContractCall({
-        contract,
-        method: "function approveBatch(string batchName)",
-        params: [batchName],
-      })
-
-      await send(tx)
+      await payroll.approveBatch({ contractAddress: organization.contractAddress, name: batchName })
       await recordBatchApproval(batchName, {
         signerAddress: account.address,
         signerName: currentSignerName,
@@ -203,18 +190,10 @@ export default function PaymentsPage() {
         return
       }
 
-      const contract = getContract({
-        client: thirdwebClient,
-        address: organization.contractAddress,
-        chain: activeChain,
+      const { transactionHash } = await payroll.executeBatch({
+        contractAddress: organization.contractAddress,
+        name: batchName,
       })
-      const tx = prepareContractCall({
-        contract,
-        method: "function executeBatchPayroll(string batchName)",
-        params: [batchName],
-      })
-
-      const { transactionHash } = await send(tx)
       await recordBatchExecution(batchName, {
         executorAddress: account.address,
         txHash: transactionHash,
@@ -247,18 +226,7 @@ export default function PaymentsPage() {
         return
       }
 
-      const contract = getContract({
-        client: thirdwebClient,
-        address: organization.contractAddress,
-        chain: activeChain,
-      })
-      const tx = prepareContractCall({
-        contract,
-        method: "function revokeBatchApproval(string batchName)",
-        params: [batchName],
-      })
-
-      await send(tx)
+      await payroll.revokeApproval({ contractAddress: organization.contractAddress, name: batchName })
       await recordBatchApprovalRevocation(batchName, { signerAddress: account.address })
 
       refresh()
@@ -288,18 +256,7 @@ export default function PaymentsPage() {
         return
       }
 
-      const contract = getContract({
-        client: thirdwebClient,
-        address: organization.contractAddress,
-        chain: activeChain,
-      })
-      const tx = prepareContractCall({
-        contract,
-        method: "function cancelBatch(string batchName)",
-        params: [batchName],
-      })
-
-      await send(tx)
+      await payroll.cancelBatch({ contractAddress: organization.contractAddress, name: batchName })
       await recordBatchCancellation(batchName)
 
       refresh()

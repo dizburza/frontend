@@ -1,4 +1,5 @@
 "use client";
+import { normalizeAddress } from "@/lib/wallet/address";
 
 /**
  * The session credential lives in an httpOnly cookie the browser attaches
@@ -51,7 +52,7 @@ export const hasSessionFor = (address: string | null | undefined): boolean => {
   if (!hint) return false;
 
   return (
-    hint.walletAddress === address.toLowerCase() && hint.expiresAt > Date.now()
+    hint.walletAddress === normalizeAddress(address) && hint.expiresAt > Date.now()
   );
 };
 

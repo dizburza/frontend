@@ -3,7 +3,8 @@
 import { useCallback } from "react";
 import type { Abi } from "abitype";
 import type { PreparedTransaction } from "thirdweb";
-import { useActiveAccount, useSendTransaction } from "thirdweb/react";
+import { useSendTransaction } from "thirdweb/react";
+import { useActiveAccount } from "@/lib/wallet/react";
 
 export type SendResult = {
   transactionHash: string;

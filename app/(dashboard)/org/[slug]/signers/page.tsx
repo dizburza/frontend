@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, ChevronRight, Copy, Loader2, Search, X } from "lucide-react";
-import { useActiveAccount } from "thirdweb/react";
+import { useActiveAccount } from "@/lib/wallet/react";
 import { PillButton } from "@/components/ui/pill-button";
 import { Input } from "@/components/ui/input";
 import { SectionCard } from "@/components/dashboard/section-card";

@@ -4,10 +4,7 @@ import type React from "react";
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  useActiveAccount,
-  useActiveWalletConnectionStatus,
-} from "thirdweb/react";
+import { useActiveAccount, useActiveWalletConnectionStatus } from "@/lib/wallet/react";
 
 import { readSessionHint } from "@/lib/session";
 import { BrandLoader } from "@/components/brand-loader";

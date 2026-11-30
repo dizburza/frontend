@@ -12,6 +12,7 @@ import {
   fetchTransactionChart,
   fetchTransactionSummary,
 } from "@/lib/api/transactions";
+import { normalizeAddress } from "@/lib/wallet/address";
 
 const REFRESH_EVENT = "cngn:activity:refresh";
 
@@ -41,7 +42,7 @@ export default function useTransactionActivity(params?: {
   // Session rather than wallet, so the cache key exists on first paint instead
   // of waiting for the smart account to restore. See useSessionIdentity.
   const { address: sessionAddress } = useSessionIdentity();
-  const walletAddress = (params?.walletAddress || sessionAddress || "").toLowerCase();
+  const walletAddress = normalizeAddress(params?.walletAddress || sessionAddress || "");
 
   const range = params?.range ?? "1y";
   const bucket = params?.bucket ?? "month";

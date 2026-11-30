@@ -3,6 +3,7 @@ import { useAuthCompleted } from "@/hooks/useAutoAuthenticate";
 import { useCachedResource } from "@/hooks/useCachedResource";
 import { enqueueBackendSyncJob } from "@/lib/backend-sync-queue";
 import { TRANSACTION_HISTORY_ENABLED } from "@/lib/features";
+import { normalizeAddress } from "@/lib/wallet/address";
 
 // Types
 export interface Organization {
@@ -844,7 +845,7 @@ export function useTransactionSummary(
   const endDate = params?.endDate;
   const status = params?.status;
 
-  const normalized = (address || "").toLowerCase();
+  const normalized = normalizeAddress(address || "");
   const filterKey = [type, category, startDate, endDate, status]
     .map((v) => v ?? "")
     .join("|");
@@ -906,7 +907,7 @@ export function useTransactionHistory(
   const endDate = params?.endDate;
   const status = params?.status;
 
-  const normalized = (address || "").toLowerCase();
+  const normalized = normalizeAddress(address || "");
   const filterKey = [page, limit, type, category, startDate, endDate, status]
     .map((v) => v ?? "")
     .join("|");

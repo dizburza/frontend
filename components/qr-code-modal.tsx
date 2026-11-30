@@ -3,7 +3,7 @@
 import { TransactionModal } from "@/components/transaction-modal"
 import { Button } from "@/components/ui/button"
 import { Check, Copy, Share2 } from "lucide-react"
-import { useActiveAccount } from "thirdweb/react"
+import { useActiveAccount } from "@/lib/wallet/react"
 import { useEffect, useMemo, useState } from "react"
 import QRCode from "react-qr-code"
 import { toast } from "sonner"

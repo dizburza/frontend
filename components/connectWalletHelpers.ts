@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Account } from "thirdweb/wallets";
+// Only the address is read, so any chain's account fits.
+type Account = { address: string };
 import { getBasename } from "@superdevfavour/basename";
 import type { useRouter } from "next/navigation";
 import { fetchSessionProfile, hasSessionFor, isWalletRegistered } from "@/lib/session";

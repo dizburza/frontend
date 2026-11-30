@@ -3,12 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import {
-  useActiveAccount,
-  useActiveWallet,
-  useActiveWalletConnectionStatus,
-  useDisconnect,
-} from "thirdweb/react"
+import { useActiveAccount, useActiveWallet, useActiveWalletConnectionStatus, useDisconnect } from "@/lib/wallet/react"
 import { clearAuthStorage } from "@/hooks/useAutoAuthenticate"
 import { useMounted } from "@/components/connectWalletHelpers"
 import { hasSessionFor } from "@/lib/session"

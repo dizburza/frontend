@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { normalizeAddress } from "@/lib/wallet/address";
 
 type ResultRow = {
   walletAddress: string;
@@ -15,7 +16,7 @@ export default function useAddressUsernames(addresses: string[]) {
     const unique = new Set<string>();
     for (const a of addresses) {
       if (typeof a !== "string") continue;
-      const v = a.trim().toLowerCase();
+      const v = normalizeAddress(a.trim());
       if (!v) continue;
       unique.add(v);
     }
@@ -36,7 +37,7 @@ export default function useAddressUsernames(addresses: string[]) {
     const upsertResults = (results: ResultRow[]) => {
       for (const row of results) {
         if (!row?.walletAddress) continue;
-        cacheRef.current.set(row.walletAddress.toLowerCase(), row.username ?? null);
+        cacheRef.current.set(normalizeAddress(row.walletAddress), row.username ?? null);
       }
     };
 
@@ -89,7 +90,7 @@ export default function useAddressUsernames(addresses: string[]) {
   }, [normalized]);
 
   const getUsername = (address: string) => {
-    const key = address.trim().toLowerCase();
+    const key = normalizeAddress(address.trim());
     return cacheRef.current.get(key) ?? null;
   };
 

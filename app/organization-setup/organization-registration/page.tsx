@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { useActiveAccount } from "thirdweb/react"
+import { useActiveAccount } from "@/lib/wallet/react"
 import { OnboardingShell } from "@/components/organization-setup/onboarding-shell"
 import { OnboardingSteps } from "@/components/organization-setup/onboarding-steps"
 import { OnboardingButton } from "@/components/organization-setup/onboarding-button"

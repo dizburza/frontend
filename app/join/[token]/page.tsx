@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { useActiveAccount } from "thirdweb/react"
+import { useActiveAccount } from "@/lib/wallet/react"
 import { OnboardingShell } from "@/components/organization-setup/onboarding-shell"
 import { OnboardingButton } from "@/components/organization-setup/onboarding-button"
 import { fetchInvite, type InviteDetails } from "@/lib/api/invite"

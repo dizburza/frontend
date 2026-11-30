@@ -1,4 +1,4 @@
-import { useActiveAccount } from "thirdweb/react";
+import { useActiveAccount } from "@/lib/wallet/react";
 import useGetCngnBalanceByAddress from "@/hooks/ERC20/useGetCngnBalanceByAddress";
 
 const useGetTokenBalance = () => {

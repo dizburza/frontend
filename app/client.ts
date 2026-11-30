@@ -1,8 +1,14 @@
 import { createThirdwebClient } from "thirdweb";
 import { inAppWallet } from "thirdweb/wallets";
 import { activeChain } from "@/constants/chain";
+import { CHAIN_KIND } from "@/lib/wallet/chain";
 
-const clientId = process.env.NEXT_PUBLIC_THIRDWEB_CLIENT_ID;
+// A Stellar build has no thirdweb account, but modules that also serve evm still
+// import this client at load, so a placeholder id keeps those imports from
+// throwing. Nothing sends a request with it.
+const clientId =
+  process.env.NEXT_PUBLIC_THIRDWEB_CLIENT_ID ||
+  (CHAIN_KIND === "stellar" ? "stellar-build-unused" : undefined);
 
 if (!clientId) {
   throw new Error("No client ID provided");

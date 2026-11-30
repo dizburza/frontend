@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActiveAccount } from "thirdweb/react";
+import { useActiveAccount } from "@/lib/wallet/react";
 import { useRedirectOnFirstConnect } from "@/components/connectWalletHelpers";
 import SignInCard from "@/components/sign-in-card";
 import MarqueeRibbon from "@/components/marquee-ribbon";

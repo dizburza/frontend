@@ -4,10 +4,7 @@ import type React from "react";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  useActiveAccount,
-  useActiveWalletConnectionStatus,
-} from "thirdweb/react";
+import { useActiveAccount, useActiveWalletConnectionStatus } from "@/lib/wallet/react";
 import { fetchSessionProfile } from "@/lib/session";
 import { PROFILE_CACHE_VERSION } from "@/components/connectWalletHelpers";
 import { DashboardLoading } from "@/components/brand-loader";

@@ -6,15 +6,18 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { thirdwebClient, wallets } from "@/app/client";
 import { activeChain } from "@/constants/chain";
-import { useActiveAccount, useConnect } from "thirdweb/react";
+import { useConnect } from "thirdweb/react";
+import { useActiveAccount } from "@/lib/wallet/react";
 import { preAuthenticate } from "thirdweb/wallets/in-app";
 import { retryAutoAuthenticate, useSharedAuthState } from "@/hooks/useAutoAuthenticate";
+import { CHAIN_KIND } from "@/lib/wallet/chain";
+import StellarSignInCard from "@/components/stellar-sign-in-card";
 
 type Step = "options" | "email-otp";
 
 const inAppWallet = wallets[0];
 
-export default function SignInCard() {
+function EvmSignInCard() {
   const router = useRouter();
   const { connect, isConnecting } = useConnect();
   const [step, setStep] = useState<Step>("options");
@@ -367,4 +370,8 @@ function ChevronRightIcon() {
       <path d="M5.94 2.72 10.67 8l-4.73 5.28" stroke="#9CA3AF" strokeWidth="1" />
     </svg>
   );
+}
+
+export default function SignInCard() {
+  return CHAIN_KIND === "stellar" ? <StellarSignInCard /> : <EvmSignInCard />;
 }

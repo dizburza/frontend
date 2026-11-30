@@ -1,7 +1,7 @@
 "use client";
 
 import { activeChain } from "@/constants/chain";
-import { useActiveAccount } from "thirdweb/react";
+import { useActiveAccount } from "@/lib/wallet/react";
 import { getContract, prepareContractCall, readContract } from "thirdweb";
 import { thirdwebClient } from "@/app/client";
 import { useSponsoredTransaction } from "@/hooks/useSponsoredTransaction";

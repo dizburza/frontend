@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import { ChevronDown, Search, Copy, MoreVertical } from "lucide-react"
 import useOrgSlug from "@/hooks/useOrgSlug"
 import { useOrganizationBySlug, useTransactionHistory, useTransactionSummary } from "@/lib/api/organization"
-import { useActiveAccount } from "thirdweb/react"
+import { useActiveAccount } from "@/lib/wallet/react"
 import { useToken } from "@/hooks/useToken"
 
 export default function TransactionsPage() {
