@@ -754,7 +754,7 @@ export function BatchPaymentCreationModal({
               }
             >
               {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : null}
-              Submit for Approval
+              {isSubmitting ? "Waiting for your wallet..." : "Submit for Approval"}
             </PillButton>
           </div>
         </div>
