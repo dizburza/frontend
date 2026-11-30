@@ -64,3 +64,32 @@ export async function invokeContract(options: InvokeOptions): Promise<{ hash: st
   }
   return { hash: response.hash };
 }
+
+/** The part of the RPC server needed to read a submitted transaction back. */
+export type SorobanReadServer = Pick<rpc.Server, "getTransaction">;
+
+type WaitOptions = { timeoutMs?: number; intervalMs?: number };
+
+/**
+ * Wait for a submitted transaction to close and return what the contract
+ * returned. Used only where the caller needs the answer to carry on, such as the
+ * address of a contract that was just created. Everything else hands the hash to
+ * the backend and moves on.
+ */
+export async function waitForReturnValue(
+  server: SorobanReadServer,
+  hash: string,
+  { timeoutMs = 60_000, intervalMs = 1_500 }: WaitOptions = {}
+): Promise<xdr.ScVal> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const result = await server.getTransaction(hash);
+    if (result.status === "SUCCESS") {
+      if (!result.returnValue) throw new Error("The transaction succeeded but returned nothing.");
+      return result.returnValue;
+    }
+    if (result.status === "FAILED") throw new Error("The network could not complete the transaction.");
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+  throw new Error("The transaction was submitted but has not been confirmed yet. Check again in a moment.");
+}

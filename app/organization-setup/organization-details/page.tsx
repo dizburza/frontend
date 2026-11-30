@@ -10,6 +10,9 @@ import { FieldInput } from "@/components/organization-setup/field-input"
 import { FieldSelect } from "@/components/organization-setup/field-select"
 import { FieldCounter } from "@/components/organization-setup/field-counter"
 import { FieldUpload } from "@/components/organization-setup/field-upload"
+import { StrKey } from "@stellar/stellar-sdk"
+import { CHAIN_KIND } from "@/lib/wallet/chain"
+import { useActiveAccount } from "@/lib/wallet/react"
 
 const INDUSTRIES = [
   "Information Technology",
@@ -32,12 +35,17 @@ const INDUSTRIES = [
 
 const COUNTRIES = ["Nigeria", "United States", "United Kingdom"]
 
+// The people besides the creator who sign for the organization. Stellar fixes
+// the signer set when the contract is created, so they are asked for here.
+type OtherSigner = { address: string; name: string }
+
 type OrgDetails = {
   organizationName: string
   country: string
   industry: string
   numberOfSigners: number
   quorum: number
+  otherSigners: OtherSigner[]
 }
 
 const emptyDetails: OrgDetails = {
@@ -46,10 +54,32 @@ const emptyDetails: OrgDetails = {
   industry: "",
   numberOfSigners: 0,
   quorum: 0,
+  otherSigners: [],
+}
+
+const needsSignerAddresses = CHAIN_KIND === "stellar"
+
+const signerProblem = (
+  signers: OtherSigner[],
+  count: number,
+  creator: string | undefined
+): string | null => {
+  const others = signers.slice(0, Math.max(count - 1, 0))
+  const seen = new Set<string>(creator ? [creator] : [])
+  for (const [index, signer] of others.entries()) {
+    const address = signer.address.trim().toUpperCase()
+    const label = `Signer ${index + 2}`
+    if (!StrKey.isValidEd25519PublicKey(address)) return `${label} needs a valid Stellar address (starts with G)`
+    if (seen.has(address)) return `${label} is already listed as a signer`
+    if (!signer.name.trim()) return `Enter a name for ${label}`
+    seen.add(address)
+  }
+  return null
 }
 
 export default function OrganizationDetailsPage() {
   const router = useRouter()
+  const account = useActiveAccount()
   const [details, setDetails] = useState<OrgDetails>(emptyDetails)
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [isNavigating, setIsNavigating] = useState(false)
@@ -73,7 +103,16 @@ export default function OrganizationDetailsPage() {
     Boolean(details.industry) &&
     details.numberOfSigners >= 1 &&
     details.quorum >= 1 &&
-    details.quorum <= details.numberOfSigners
+    details.quorum <= details.numberOfSigners &&
+    (!needsSignerAddresses || !signerProblem(details.otherSigners, details.numberOfSigners, account?.address))
+
+  const setOtherSigner = (index: number, patch: Partial<OtherSigner>) =>
+    setDetails((d) => {
+      const next = [...d.otherSigners]
+      while (next.length <= index) next.push({ address: "", name: "" })
+      next[index] = { ...next[index], ...patch }
+      return { ...d, otherSigners: next }
+    })
 
   const handleBack = () => {
     localStorage.setItem("orgDetails", JSON.stringify(details))
@@ -102,6 +141,14 @@ export default function OrganizationDetailsPage() {
     if (details.quorum < 1 || details.quorum > details.numberOfSigners) {
       toast.error("Quorum must be at least 1 and not more than the number of signers")
       return
+    }
+
+    if (needsSignerAddresses) {
+      const problem = signerProblem(details.otherSigners, details.numberOfSigners, account?.address)
+      if (problem) {
+        toast.error(problem)
+        return
+      }
     }
 
     localStorage.setItem("orgDetails", JSON.stringify(details))
@@ -174,6 +221,27 @@ export default function OrganizationDetailsPage() {
                   onChange={(v) => setDetails((d) => ({ ...d, quorum: v }))}
                 />
               </div>
+
+              {needsSignerAddresses
+                ? Array.from({ length: Math.max(details.numberOfSigners - 1, 0) }, (_, index) => (
+                    <div key={index} className="self-stretch flex flex-col gap-3">
+                      <FieldInput
+                        label={`Signer ${index + 2} name`}
+                        placeholder="Full name"
+                        icon="people"
+                        value={details.otherSigners[index]?.name ?? ""}
+                        onChange={(v) => setOtherSigner(index, { name: v })}
+                      />
+                      <FieldInput
+                        label={`Signer ${index + 2} Stellar address`}
+                        placeholder="G..."
+                        icon="people"
+                        value={details.otherSigners[index]?.address ?? ""}
+                        onChange={(v) => setOtherSigner(index, { address: v.trim() })}
+                      />
+                    </div>
+                  ))
+                : null}
 
               <FieldUpload label="Upload Company Logo" onFileSelect={setLogoFile} />
             </div>

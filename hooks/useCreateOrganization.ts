@@ -5,6 +5,8 @@ import { useActiveAccount } from "@/lib/wallet/react";
 import { getContract, prepareContractCall, readContract } from "thirdweb";
 import { thirdwebClient } from "@/app/client";
 import { useSponsoredTransaction } from "@/hooks/useSponsoredTransaction";
+import { CHAIN_KIND } from "@/lib/wallet/chain";
+import { getTokenConfig } from "@/lib/token";
 
 const DIZBURZA_FACTORY_ABI = [
   {
@@ -97,9 +99,26 @@ export function useCreateOrganization() {
     organizationHash: string;
     targetSignerCount: bigint;
     quorum: bigint;
+    // Stellar only. The signer set is fixed when the contract is created, so
+    // every address is needed now rather than added later.
+    signers?: string[];
   }) => {
     if (!account?.address) {
       throw new Error("Wallet not connected");
+    }
+
+    if (CHAIN_KIND === "stellar") {
+      const factoryId = process.env.NEXT_PUBLIC_STELLAR_FACTORY_ADDRESS;
+      if (!factoryId) throw new Error("Missing NEXT_PUBLIC_STELLAR_FACTORY_ADDRESS");
+      const signers = params.signers ?? [account.address];
+      const { createStellarOrganization } = await import("@/lib/wallet/stellar-factory");
+      return createStellarOrganization({
+        factoryId,
+        creator: account.address,
+        token: (await getTokenConfig()).address,
+        signers,
+        quorum: Number(params.quorum),
+      });
     }
 
     const factoryAddress = process.env.NEXT_PUBLIC_DIZBURZA_FACTORY_ADDRESS;

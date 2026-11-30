@@ -22,6 +22,8 @@ import { useCreateOrganization } from "@/hooks/useCreateOrganization"
 import { CREATOR_EMPLOYMENT_KEY, readCreatorEmployment } from "@/lib/creator-employment"
 import { fetchSessionProfile, hasSessionFor } from "@/lib/session"
 import { getTokenConfig } from "@/lib/token"
+import { CHAIN_KIND } from "@/lib/wallet/chain"
+import { normalizeAddress } from "@/lib/wallet/address"
 
 const REGISTRATION_TYPES = ["CAC — Corporate Affairs Commission", "TIN — Tax Identification Number"]
 
@@ -31,6 +33,7 @@ type OrgDetails = {
   industry: string
   numberOfSigners: number
   quorum: number
+  otherSigners?: { address: string; name: string }[]
 }
 
 type OrgRegistration = {
@@ -131,10 +134,20 @@ export default function OrganizationRegistrationPage() {
         role: "Owner",
       }
 
+      // Stellar fixes the signer set at creation, so the others go in now.
+      // On evm they are added afterwards, once the organization exists.
+      const otherSigners =
+        CHAIN_KIND === "stellar"
+          ? (orgDetails.otherSigners ?? [])
+              .slice(0, Math.max(orgDetails.numberOfSigners - 1, 0))
+              .map((s) => ({ address: normalizeAddress(s.address.trim()), name: s.name.trim(), role: "Signer" }))
+          : []
+      const allSigners = [creatorSigner, ...otherSigners]
+
       const organizationHashPayload = {
         name,
         creatorAddress: account.address,
-        signers: [creatorSigner.address],
+        signers: allSigners.map((s) => s.address),
         timestamp: Date.now(),
       }
       const rawHash = await crypto.subtle.digest(
@@ -149,6 +162,7 @@ export default function OrganizationRegistrationPage() {
         organizationHash,
         targetSignerCount: BigInt(orgDetails.numberOfSigners),
         quorum: BigInt(orgDetails.quorum),
+        signers: allSigners.map((s) => s.address),
       })
 
       toast.message("Saving organization record...")
@@ -162,7 +176,7 @@ export default function OrganizationRegistrationPage() {
           registrationNumber: registration.registrationNumber || undefined,
           registrationType: registration.registrationType || undefined,
         },
-        signers: [creatorSigner],
+        signers: allSigners,
         creatorEmployment: creatorEmployment?.addToPayroll
           ? { jobRole: creatorEmployment.jobRole, salary: creatorEmployment.salary }
           : undefined,
