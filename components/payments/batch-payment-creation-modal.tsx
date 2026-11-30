@@ -369,8 +369,8 @@ export function BatchPaymentCreationModal({
   // Show success modal
   if (step === "success") {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-6">
-        <div className="flex w-full max-w-[552px] flex-col items-center gap-10 rounded-xl bg-white p-10 shadow-[0px_16px_135px_0px_rgba(24,34,57,0.12)] outline outline-[0.5px] -outline-offset-[0.5px] outline-zinc-300">
+      <div className="fixed inset-0 z-50 flex overflow-y-auto bg-black/50 p-6">
+        <div className="m-auto flex w-full max-w-[552px] flex-col items-center gap-10 rounded-xl bg-white p-10 shadow-[0px_16px_135px_0px_rgba(24,34,57,0.12)] outline outline-[0.5px] -outline-offset-[0.5px] outline-zinc-300">
           <div className="flex flex-col items-center gap-8">
             <Image
               src="/illustrations/batch-submitted.svg"
@@ -527,8 +527,8 @@ export function BatchPaymentCreationModal({
       filteredEmployees.length > 0 && selectedEmployees.length === filteredEmployees.length
 
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-6">
-        <div className="flex w-full max-w-[1237px] flex-col gap-10 rounded-[20px] bg-white p-12 shadow-[0px_4px_78px_31px_rgba(69,74,222,0.08)] outline outline-[0.5px] -outline-offset-[0.5px] outline-neutral-300">
+      <div className="fixed inset-0 z-50 flex overflow-y-auto bg-black/50 p-6">
+        <div className="m-auto flex w-full max-w-[1237px] flex-col gap-10 rounded-[20px] bg-white p-12 shadow-[0px_4px_78px_31px_rgba(69,74,222,0.08)] outline outline-[0.5px] -outline-offset-[0.5px] outline-neutral-300">
           <ModalHeader onBack={() => setStep("details")} onClose={onClose} />
 
           <div className="flex flex-col gap-6">
@@ -626,8 +626,8 @@ export function BatchPaymentCreationModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-6">
-      <div className="flex w-full max-w-[1237px] flex-col gap-10 rounded-[20px] bg-white p-12 shadow-[0px_4px_78px_31px_rgba(69,74,222,0.08)] outline outline-[0.5px] -outline-offset-[0.5px] outline-neutral-300">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto bg-black/50 p-6">
+      <div className="m-auto flex w-full max-w-[1237px] flex-col gap-10 rounded-[20px] bg-white p-12 shadow-[0px_4px_78px_31px_rgba(69,74,222,0.08)] outline outline-[0.5px] -outline-offset-[0.5px] outline-neutral-300">
         <ModalHeader onBack={() => setStep("employees")} onClose={onClose} />
 
         <div className="flex flex-col gap-6">

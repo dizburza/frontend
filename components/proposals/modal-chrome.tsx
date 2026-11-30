@@ -12,8 +12,8 @@ interface ModalChromeProps {
 /** The card both steps of the create flow sit in, header included. */
 export function ModalChrome({ title, onBack, onClose, children }: Readonly<ModalChromeProps>) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-50/50 backdrop-blur-sm px-4 py-8 overflow-y-auto">
-      <div className="w-full max-w-[895px] p-6 sm:p-12 bg-white rounded-[20px] shadow-[0px_4px_78px_31px_rgba(69,74,222,0.08)] outline outline-[0.5px] outline-offset-[-0.5px] outline-neutral-300 flex flex-col justify-start items-start gap-8 sm:gap-10">
+    <div className="fixed inset-0 z-50 flex bg-slate-50/50 backdrop-blur-sm px-4 py-8 overflow-y-auto">
+      <div className="m-auto w-full max-w-[895px] p-6 sm:p-12 bg-white rounded-[20px] shadow-[0px_4px_78px_31px_rgba(69,74,222,0.08)] outline outline-[0.5px] outline-offset-[-0.5px] outline-neutral-300 flex flex-col justify-start items-start gap-8 sm:gap-10">
         <div className="self-stretch flex justify-between items-center">
           <div className="flex justify-start items-center gap-4 sm:gap-8">
             <button

@@ -75,8 +75,8 @@ export function BatchTaxModal({
   const regimeVerified = lines?.every((l) => l.breakdown?.regimeVerified !== false) ?? true
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-6">
-      <div className="flex w-full max-w-[720px] flex-col gap-6 rounded-xl bg-white p-8 shadow-[0px_16px_135px_0px_rgba(24,34,57,0.12)] outline outline-[0.5px] -outline-offset-[0.5px] outline-zinc-300">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto bg-black/50 p-6">
+      <div className="m-auto flex w-full max-w-[720px] flex-col gap-6 rounded-xl bg-white p-8 shadow-[0px_16px_135px_0px_rgba(24,34,57,0.12)] outline outline-[0.5px] -outline-offset-[0.5px] outline-zinc-300">
         <div className="flex items-start justify-between">
           <div>
             <h2 className="font-nohemi text-xl font-medium text-zinc-700">PAYE for {batchName}</h2>
