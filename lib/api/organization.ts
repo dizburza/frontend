@@ -633,6 +633,8 @@ export interface EmployeeSeed {
   phone?: string;
   jobRole: string;
   salary: string;
+  /** Optional. With it the person is added as a joined employee, with no invitation. */
+  walletAddress?: string;
 }
 
 export interface SeedOutcome extends EmployeeSeed {

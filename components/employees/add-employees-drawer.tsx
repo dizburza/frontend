@@ -11,6 +11,7 @@ import {
   type SeedResults,
 } from "@/lib/api/organization"
 import { useToken } from "@/hooks/useToken"
+import { CHAIN_KIND } from "@/lib/wallet/chain"
 
 type Mode = "manual" | "csv"
 type Stage = "choose" | "manual" | "upload" | "review" | "done"
@@ -29,7 +30,18 @@ const EMPTY: EmployeeSeed = {
   phone: "",
   jobRole: "",
   salary: "",
+  walletAddress: "",
 }
+
+// Stellar fixes the signers when the contract is made, and a person can only be
+// paid once they hold a Stellar account, so the template carries a wallet column
+// and its two sample rows are the testnet demo accounts, which already hold the
+// payroll token's trustline.
+const STELLAR_TEMPLATE = [
+  "surname,firstname,email,phone,jobRole,salary,department,employeeId,wallet",
+  "Adeoye,Adetola,adetola.adeoye@craftlink.test,+2348012345001,HR Manager,750000,People,CL-001,GBXQJ6FB3OBR23JPLXVLW7TEXUOAY2JTUZOZFZNSQ7XIMCDCGO2AJSFD",
+  "Balogun,Timi,timi.balogun@craftlink.test,+2348012345002,Graphics Designer,900000,Design,CL-002,GBHBLVVGRTMZQB2SV4FSMFT6PHIVHUMYHQTKWX55QWOXNJTRQIGOCQO7",
+].join("\n")
 
 export function AddEmployeesDrawer({
   organizationId,
@@ -64,7 +76,7 @@ export function AddEmployeesDrawer({
     // Surname, firstname and email are the only required columns. The rest may
     // be blank, and there is no address column at all: staff are seeded from
     // their terms and attach a wallet themselves when they claim the invite.
-    const rows = [
+    const evmRows = [
       "surname,firstname,email,phone,jobRole,salary,department,employeeId",
       "Adeoye,Adetola,adetola.adeoye@craftlink.test,+2348012345001,HR Manager,750000,People,CL-001",
       "Balogun,Timi,timi.balogun@craftlink.test,+2348012345002,Graphics Designer,900000,Design,CL-002",
@@ -77,6 +89,7 @@ export function AddEmployeesDrawer({
       "Lawal,Yusuf,yusuf.lawal@craftlink.test,+2348012345009,Customer Success,1100000,Operations,CL-009",
       "Mensah,Abena,abena.mensah@craftlink.test,,Content Strategist,1400000,Marketing,CL-010",
     ].join("\n")
+    const rows = CHAIN_KIND === "stellar" ? STELLAR_TEMPLATE : evmRows
 
     const url = URL.createObjectURL(new Blob([rows], { type: "text/csv" }))
     const link = document.createElement("a")
@@ -392,6 +405,14 @@ function ManualForm({
       <Field label="Last Name" value={form.surname} onChange={onChange("surname")} placeholder="Enter last name" />
       <Field label="Email" type="email" value={form.email} onChange={onChange("email")} placeholder="Enter email address" />
       <Field label="Phone Number" value={form.phone ?? ""} onChange={onChange("phone")} placeholder="Enter phone number" />
+      {CHAIN_KIND === "stellar" ? (
+        <Field
+          label="Stellar wallet address (optional)"
+          value={form.walletAddress ?? ""}
+          onChange={onChange("walletAddress")}
+          placeholder="G... Leave empty to send an invitation instead"
+        />
+      ) : null}
       <Field label="Job title / Role" value={form.jobRole} onChange={onChange("jobRole")} placeholder="Enter job title / role" />
       <Field
         label={`Salary${symbol ? ` (${symbol})` : ""}`}
@@ -511,6 +532,7 @@ function ReviewList({ results, symbol }: Readonly<{ results: SeedResults; symbol
               <Th>FIRST NAME</Th>
               <Th>EMAIL</Th>
               <Th>PHONE</Th>
+              {results.details.some((row) => row.walletAddress) ? <Th>WALLET</Th> : null}
               <Th>ROLE</Th>
               <Th className="text-right">SALARY ({symbol || "--"})</Th>
               <Th>STATUS</Th>
@@ -524,6 +546,9 @@ function ReviewList({ results, symbol }: Readonly<{ results: SeedResults; symbol
                 <Td>{row.firstname || "-"}</Td>
                 <Td className="text-indigo-600">{row.email || "-"}</Td>
                 <Td>{row.phone || "-"}</Td>
+                {results.details.some((r) => r.walletAddress) ? (
+                  <Td>{row.walletAddress ? `${row.walletAddress.slice(0, 6)}...${row.walletAddress.slice(-4)}` : "-"}</Td>
+                ) : null}
                 <Td>{row.jobRole || "-"}</Td>
                 <Td className="text-right">{formatAmount(row.salary)}</Td>
                 <Td>
