@@ -338,7 +338,8 @@ export async function fetchOrganizationEmployees(organizationId: string): Promis
 }
 
 export async function fetchOrganizationBatches(organizationId: string): Promise<BatchesResponse> {
-  return apiFetch(`/api/payroll/organizations/${organizationId}/batches`);
+  const response = await apiFetch(`/api/payroll/organizations/${organizationId}/batches`);
+  return response.data || response;
 }
 
 export async function recordBatchCreation(payload: {
