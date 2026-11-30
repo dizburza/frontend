@@ -98,6 +98,13 @@ async function sendJob(job: SyncJob) {
     return;
   }
 
+  // A request refused as malformed will be refused again, so retrying it only
+  // leaves the "sync pending" badge stuck on. A lapsed session is not that: it
+  // succeeds once the person signs back in.
+  if (res.status === 400 || res.status === 404 || res.status === 422) {
+    return;
+  }
+
   if (!res.ok) {
     const payload = await res.json().catch(() => null);
     const msg =

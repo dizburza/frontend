@@ -39,6 +39,8 @@ interface BatchPaymentCreationModalProps {
   organizationAddress?: string
 }
 
+const BATCH_NAME_PATTERN = /^[a-zA-Z0-9_-]+$/
+
 export function BatchPaymentCreationModal({
   onClose,
   onPaymentCreated,
@@ -128,6 +130,13 @@ export function BatchPaymentCreationModal({
       const batchName = formData.batchName.trim()
       if (!batchName) {
         toast.error("Batch name is required")
+        return
+      }
+
+      // Checked before signing: the backend refuses anything else, and by then
+      // the batch already exists on chain with nothing recording it.
+      if (!BATCH_NAME_PATTERN.test(batchName)) {
+        toast.error("Batch name can only use letters, numbers, hyphens and underscores, e.g. November-Payroll")
         return
       }
 
@@ -446,7 +455,7 @@ export function BatchPaymentCreationModal({
               <DetailsField
                 id="batchName"
                 label="Batch Name"
-                placeholder="Enter batch name"
+                placeholder="e.g. November-Payroll"
                 value={formData.batchName}
                 onChange={handleInputChange}
               />
