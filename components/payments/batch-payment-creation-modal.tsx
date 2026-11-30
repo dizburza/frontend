@@ -9,6 +9,9 @@ import { PillButton } from "@/components/ui/pill-button"
 import { ChevronLeft, Loader2 } from "lucide-react"
 import {
   fetchTaxPreview,
+  fetchRecipientsNotReady,
+  describeNotReady,
+  type NotReadyRecipient,
   mapApiEmployeeToEmployee,
   recordBatchCreation,
   useOrganizationEmployees,
@@ -56,6 +59,7 @@ export function BatchPaymentCreationModal({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [taxPreview, setTaxPreview] = useState<TaxPreviewResponse | null>(null)
   const [taxLoading, setTaxLoading] = useState(false)
+  const [notReady, setNotReady] = useState<NotReadyRecipient[]>([])
   const [formData, setFormData] = useState({
     batchName: "",
     paymentDate: today(),
@@ -253,6 +257,29 @@ export function BatchPaymentCreationModal({
       })
       .finally(() => {
         if (!cancelled) setTaxLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, organizationId, selectedEmployees.join(",")])
+
+  // A transfer to an account that cannot hold the token fails the whole batch,
+  // so the review step says who, before anything is signed.
+  useEffect(() => {
+    if (step !== "preview" || !organizationId || selectedEmployeeData.length === 0) return
+
+    const addresses = selectedEmployeeData.map((e) => e.walletAddress).filter(Boolean)
+    if (addresses.length === 0) return
+
+    let cancelled = false
+    fetchRecipientsNotReady(organizationId, addresses)
+      .then((result) => {
+        if (!cancelled) setNotReady(result)
+      })
+      .catch(() => {
+        if (!cancelled) setNotReady([])
       })
 
     return () => {
@@ -724,6 +751,12 @@ export function BatchPaymentCreationModal({
                 <p className="px-2 pb-2 text-[10px] text-zinc-500">Estimating deductions...</p>
               ) : null}
 
+              {notReady.length > 0 ? (
+                <p className="mx-2 mb-2 rounded-lg bg-red-50 p-3 text-xs leading-relaxed text-red-600">
+                  {describeNotReady(notReady, symbol || "the token")}
+                </p>
+              ) : null}
+
               {showTax && taxPreview && !taxPreview.regimeVerified ? (
                 <p className="px-2 pb-2 text-[10px] leading-relaxed text-amber-700">
                   These figures come from an unverified tax table and are an estimate.
@@ -758,11 +791,14 @@ export function BatchPaymentCreationModal({
                 taxLoading ||
                 !formData.batchName ||
                 Boolean(batchNameError) ||
+                notReady.length > 0 ||
                 selectedEmployees.length === 0 ||
                 !canSign
               }
               title={
-                taxLoading
+                notReady.length > 0
+                  ? "Someone on this batch cannot receive the token yet"
+                  : taxLoading
                   ? "Still estimating deductions"
                   : canSign
                     ? undefined

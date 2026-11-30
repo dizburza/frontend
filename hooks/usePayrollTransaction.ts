@@ -7,6 +7,8 @@ import { activeChain } from "@/constants/chain";
 import { CHAIN_KIND } from "@/lib/wallet/chain";
 import { useActiveAccount } from "@/lib/wallet/react";
 import { useSponsoredTransaction } from "@/hooks/useSponsoredTransaction";
+import { describeNotReady, fetchBatchNotReady } from "@/lib/api/organization";
+import { getTokenConfig } from "@/lib/token";
 
 export type PayrollTxResult = { transactionHash: string };
 
@@ -97,6 +99,12 @@ export function usePayrollTransaction() {
   const executeBatch = useCallback(
     async (input: Batch): Promise<PayrollTxResult> => {
       if (CHAIN_KIND === "stellar") {
+        // The chain reports a missing trustline and a short treasury with the
+        // same code, so ask the backend who cannot be paid and say it plainly.
+        const notReady = await fetchBatchNotReady(input.name).catch(() => []);
+        if (notReady.length > 0) {
+          throw new Error(describeNotReady(notReady, (await getTokenConfig()).symbol));
+        }
         return stellar(input.contractAddress, (p) => p.executeBatch(input.name));
       }
       const tx = prepareContractCall({

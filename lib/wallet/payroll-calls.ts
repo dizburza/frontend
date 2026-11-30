@@ -58,7 +58,7 @@ const PAYROLL_ERRORS: Record<number, string> = {
   10: "That batch was not found.",
   11: "Recipients and amounts do not match.",
   12: "A batch needs between 1 and 100 recipients.",
-  13: "The treasury does not hold enough to cover this batch.",
+  13: "The treasury is short, or someone being paid has not set up the token on their wallet yet.",
   14: "You have already approved this batch.",
   15: "You have not approved this batch.",
   16: "This batch does not have enough approvals yet.",

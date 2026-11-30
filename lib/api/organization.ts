@@ -1183,6 +1183,35 @@ export async function fetchTaxPreview(
   return response.data || response;
 }
 
+export interface NotReadyRecipient {
+  address: string;
+  name: string;
+}
+
+/** Who among these cannot be paid the token yet, for example a missing trustline. */
+export async function fetchRecipientsNotReady(
+  organizationId: string,
+  addresses: string[]
+): Promise<NotReadyRecipient[]> {
+  const response = await apiFetch(`/api/payroll/organizations/${organizationId}/recipient-check`, {
+    method: "POST",
+    body: JSON.stringify({ addresses }),
+  });
+  return (response.data || response).notReady ?? [];
+}
+
+export async function fetchBatchNotReady(batchName: string): Promise<NotReadyRecipient[]> {
+  const response = await apiFetch(`/api/payroll/batches/${encodeURIComponent(batchName)}/readiness`);
+  return (response.data || response).notReady ?? [];
+}
+
+export function describeNotReady(people: NotReadyRecipient[], symbol: string): string {
+  const names = people.map((p) => p.name).join(", ");
+  return people.length === 1
+    ? `${names} has not set up ${symbol} on their wallet yet, so this payment would fail. They need to add it first.`
+    : `${names} have not set up ${symbol} on their wallets yet, so this payment would fail. They need to add it first.`;
+}
+
 export interface TaxLine {
   id: string;
   batchId: string;
